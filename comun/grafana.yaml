@@ -1,0 +1,43 @@
+# Acceso sin contraseña para ver y explorar: solo para el laboratorio local
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+spec:
+  selector:
+    matchLabels: { app: grafana }
+  template:
+    metadata:
+      labels: { app: grafana }
+    spec:
+      containers:
+        - name: grafana
+          image: grafana/grafana:12.4.18
+          env:
+            - { name: GF_AUTH_ANONYMOUS_ENABLED, value: "true" }
+            - { name: GF_AUTH_ANONYMOUS_ORG_ROLE, value: Editor }
+            - { name: GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH, value: /var/lib/tableros/tablero.json }
+          ports: [{ containerPort: 3000 }]
+          volumeMounts:
+            - { name: datasource, mountPath: /etc/grafana/provisioning/datasources }
+            - { name: proveedor, mountPath: /etc/grafana/provisioning/dashboards }
+            - { name: tableros, mountPath: /var/lib/tableros }
+          resources:
+            requests: { memory: 128Mi }
+            limits: { memory: 384Mi }
+      volumes:
+        - name: datasource
+          configMap: { name: grafana-datasource }
+        - name: proveedor
+          configMap: { name: grafana-proveedor }
+        - name: tableros
+          configMap: { name: grafana-tablero }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana
+spec:
+  type: LoadBalancer
+  selector: { app: grafana }
+  ports: [{ port: 3300, targetPort: 3000 }]

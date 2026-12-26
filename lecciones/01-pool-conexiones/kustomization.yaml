@@ -1,0 +1,7 @@
+namespace: lab-rendimiento
+resources:
+  - ../../comun
+  - k8s/con-fallo.yaml
+configMapGenerator:
+  - name: grafana-tablero
+    files: [tablero.json]

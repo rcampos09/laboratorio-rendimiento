@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tienda
+  namespace: lab-rendimiento
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app: tienda }
+  template:
+    metadata:
+      labels: { app: tienda }
+    spec:
+      initContainers:
+        - name: esperar-postgres
+          image: postgres:17.12-alpine
+          command: ["sh", "-c", "until pg_isready -h postgres -U lab; do sleep 2; done"]
+      containers:
+        - name: tienda
+          image: rcampos09/lab-rendimiento-pool:1.0-con-fallo
+          imagePullPolicy: IfNotPresent
+          env:
+            - { name: DB_HOST, value: postgres }
+            - { name: DB_POOL_SIZE, value: "5" }
+            - { name: DEMORA_MS, value: "200" }
+          ports: [{ containerPort: 8080 }]
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 8080 }
+            periodSeconds: 3
+          resources:
+            requests: { cpu: 250m, memory: 384Mi }
+            limits: { memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tienda
+  namespace: lab-rendimiento
+spec:
+  type: LoadBalancer
+  selector: { app: tienda }
+  ports: [{ port: 8088, targetPort: 8080 }]

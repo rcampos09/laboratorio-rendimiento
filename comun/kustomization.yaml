@@ -1,0 +1,12 @@
+resources:
+  - namespace.yaml
+  - postgres.yaml
+  - prometheus.yaml
+  - grafana.yaml
+configMapGenerator:
+  - name: prometheus-config
+    files: [prometheus.yml]
+  - name: grafana-datasource
+    files: [datasource.yaml=grafana-datasource.yaml]
+  - name: grafana-proveedor
+    files: [tableros.yaml=grafana-tableros.yaml]

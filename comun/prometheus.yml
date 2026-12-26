@@ -1,0 +1,9 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: tienda
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["tienda:8088"]
