@@ -4,7 +4,7 @@
 
 Es noche de ofertas en una tienda de artículos de computación. La tienda va lenta y muchos clientes ven un error. El equipo revisa la CPU: está casi en cero. "El servidor está bien". Y sin embargo, no vende.
 
-Ejecuta los comandos desde la carpeta raíz del repositorio.
+Ejecuta los comandos desde la carpeta raíz del repositorio. Si algo falla, revisa [Si algo no funciona](../../README.md#si-algo-no-funciona).
 
 ## 1. Levanta la tienda (con el fallo)
 
@@ -59,6 +59,10 @@ Cada petición toma una conexión y **no la devuelve mientras espera al servicio
 
 `5 conexiones / 0,2 segundos = 25 peticiones por segundo`
 
+![Tablero de Grafana con el fallo](img/grafana-con-fallo.png)
+
+![Reporte de Gatling con el fallo](img/gatling-con-fallo.png)
+
 Entran 50. Las otras 25 hacen fila, y a los 3 segundos se rinden con error 503. En el reporte también pueden aparecer algunos `connection timed out`: peticiones que ni siquiera lograron conectarse. La CPU no sube porque nadie está calculando: todos están esperando.
 
 La regla: **conexiones necesarias = peticiones por segundo × segundos que se retiene cada una** (50 × 0,2 = 10).
@@ -88,9 +92,18 @@ kubectl apply -f lecciones/01-pool-conexiones/k8s/corregido.yaml
 kubectl -n lab-rendimiento rollout status deploy/tienda
 ```
 
-Repite la carga del paso 2 y compara.
+Comprueba que http://localhost:8088/api/productos/7 responde, repite la carga del paso 2 y compara.
 
-| Medido en un MacBook (Apple Silicon) | Con fallo | Corregido |
+<details>
+<summary>Ver cómo se ve corregido</summary>
+
+![Tablero de Grafana corregido](img/grafana-corregido.png)
+
+![Reporte de Gatling corregido](img/gatling-corregido.png)
+
+</details>
+
+| Medido en Docker Desktop (kubeadm), MacBook Apple Silicon | Con fallo | Corregido |
 |---|---|---|
 | Errores | 45 % | 0 % |
 | p95 | 3,2 s | 207 ms |
